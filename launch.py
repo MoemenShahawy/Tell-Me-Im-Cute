@@ -325,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
                         kit.verify(folder, sha)
                         attachment = file.name
                 elif not file.is_file():
-                    file = kit.SITE.joinpath(*parts[2:])
+                    file = kit.SITE / file.relative_to(folder)
             else:
                 raise FileNotFoundError
             content_type = {".js": "text/javascript", ".svg": "image/svg+xml", ".ico": "image/x-icon",
