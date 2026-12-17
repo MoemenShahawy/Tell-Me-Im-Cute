@@ -1,0 +1,19 @@
+{
+  "sha": "a774b25a2a80e3ec7b5f2c67862ce4c3dcbf7995",
+  "tag": "v2026.12.17-a774b25a",
+  "title": "v2026.12.17-a774b25a",
+  "date": "2026-12-17T06:43:48Z",
+  "prepared": "2026-12-17T14:34:57+00:00",
+  "downloads": [
+    {
+      "label": "Full",
+      "bin": "firmware/rfoundry-dm32-2026.12.17-a774b25a.bin",
+      "manifest": "firmware/rfoundry-dm32-2026.12.17-a774b25a.json"
+    },
+    {
+      "label": "P25 Phase 2",
+      "bin": "firmware/rfoundry-dm32-a774b25a-p25p2.bin",
+      "manifest": "firmware/rfoundry-dm32-a774b25a-p25p2.json"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+:root[data-theme="light"] { --bg: #fff5f5; --surface: #ffffff; --text: #32132a; --muted: #705463; --border: #e7c8d6; --accent: #a31669; --link: #a31669; --focus: #a31669; --signal: #913150; --surface-2: #ffe3ed; --accent-2: #913150; --accent-text: #ffffff; --accent-soft: #ffe3ed; --signal-soft: #ffe3ed; }
+:root[data-theme="dark"] { --bg: #1e101b; --surface: #2c1928; --text: #fff1f7; --muted: #ebc2d4; --border: #644258; --accent: #ff9cce; --link: #ff9cce; --focus: #ffc5b5; --signal: #ffb8a5; --surface-2: #512348; --accent-2: #ffb8a5; --accent-text: #331124; --accent-soft: #512348; --signal-soft: #512348; }
+
+.cute-toolbar { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem clamp(1rem, 5vw, 3.5rem);
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+.cute-toolbar a { font-weight: 720; }
+.cute-toolbar span { color: var(--muted); }

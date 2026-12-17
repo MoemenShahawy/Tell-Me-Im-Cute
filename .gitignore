@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/kits/state.json
+/kits/state-recovery-*
+/kits/settings-*.tmp
+/kits/preparing-*/
+/kits/seed-*/

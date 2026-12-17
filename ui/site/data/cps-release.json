@@ -1,0 +1,15 @@
+{
+  "version": "2026.12.16-f4efc177",
+  "digest": "sha256:c95a657eac23de0a43f95ef33e22eea98c874b0c67849017274c1f7e6bb32c3f",
+  "editor_digest": "sha256:0d6fb27033415e5543eeeb580a72f35e151e2af512151b8a88ce29e4406a15c6",
+  "overlays": [
+    "dm36-bluetooth",
+    "auto-digital",
+    "serial-cable-filters",
+    "p25-key-id-format",
+    "rt950-native-cps-v1",
+    "rt10-talkaround",
+    "rfkv-channel-continuation",
+    "flash-sums-retry"
+  ]
+}
