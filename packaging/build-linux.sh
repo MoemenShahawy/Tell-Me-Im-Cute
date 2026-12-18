@@ -12,7 +12,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 mkdir seed
-cp "$src/launch.py" "$src/package_kit.py" "$src/README.md" seed/
+cp "$src/launch.py" "$src/package_kit.py" "$src/windows_taskbar.py" "$src/README.md" seed/
 cp -R "$src/ui" "$src/kits" seed/
 rm -f seed/kits/state.json
 cp "$src/LICENSE" seed/LICENSE

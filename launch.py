@@ -25,7 +25,7 @@ from urllib.request import urlopen
 import package_kit as kit
 
 APP = Path(__file__).resolve().parent
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 DEFAULT_PORTS = (8811, 8812, 8813, 8814)
 HARDWARE = {"classic", "rf-b"}
 THEMES = {"light", "dark"}
@@ -334,6 +334,9 @@ class Handler(BaseHTTPRequestHandler):
             if file.name == "index.html" and (not parts or (parts[0] == "kit" and parts[2] == "flash")):
                 token = f'<meta name="rf-workspace-token" content="{self.server.token}">'.encode("ascii")
                 data = data.replace(b"<head>", b"<head>\n" + token, 1)
+                if os.name == "nt":
+                    suffix = f" · {self.server.server_port}".encode("utf-8")
+                    data = data.replace(b"</title>", suffix + b"</title>", 1)
                 if parts:
                     data = KIT_ICON_LINKS.sub(b"", data)
                 data = data.replace(b"</head>", APP_ICON_LINKS + b"</head>", 1)
@@ -567,7 +570,14 @@ def main():
             if not args.no_browser and not open_browser(url):
                 show_launch_error("Could not start Chrome, Edge, or Chromium in app mode. Install a supported browser and run Tell Me Im Cute again.")
                 return
-            server.serve_forever()
+            stop_taskbar = threading.Event()
+            if os.name == "nt" and not args.no_browser:
+                from windows_taskbar import watch
+                threading.Thread(target=watch, args=(APP, server.server_port, stop_taskbar), daemon=True).start()
+            try:
+                server.serve_forever()
+            finally:
+                stop_taskbar.set()
     except KeyboardInterrupt:
         pass
     except (OSError, ValueError) as error:

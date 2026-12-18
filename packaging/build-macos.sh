@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 mkdir -p seed foundry.iconset disk
-cp "$source_dir"/{launch.py,package_kit.py,README.md} seed/
+cp "$source_dir"/{launch.py,package_kit.py,windows_taskbar.py,README.md} seed/
 cp -R "$source_dir"/{kits,ui} seed/
 rm -f seed/kits/state.json
 for size in 16 32 128 256 512; do

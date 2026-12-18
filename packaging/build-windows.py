@@ -22,7 +22,7 @@ def main():
     files = shutil.ignore_patterns("state.json", "state-recovery-*", "settings-*.tmp", "preparing-*", "seed-*")
     with TemporaryDirectory(prefix="rfl-windows-") as temporary:
         stage = Path(temporary)
-        for name in ("launch.py", "package_kit.py", "README.md"):
+        for name in ("launch.py", "package_kit.py", "windows_taskbar.py", "README.md"):
             shutil.copyfile(root / name, stage / name)
         shutil.copytree(root / "ui", stage / "ui")
         shutil.copytree(root / "kits", stage / "kits", ignore=files)

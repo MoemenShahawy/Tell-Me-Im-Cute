@@ -1,6 +1,6 @@
 Unicode true
-Name "Tell Me Im Cute 0.1.0"
-OutFile "Tell-Me-Im-Cute-Setup-0.1.0-x64.exe"
+Name "Tell Me Im Cute 0.1.1"
+OutFile "Tell-Me-Im-Cute-Setup-0.1.1-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Tell Me Im Cute"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -27,7 +27,7 @@ Section "Tell Me Im Cute" Main
   CreateShortcut "$SMPROGRAMS\Tell Me Im Cute.lnk" "$INSTDIR\Tell Me Im Cute.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TellMeImCute" "DisplayName" "Tell Me Im Cute"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TellMeImCute" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TellMeImCute" "DisplayVersion" "0.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TellMeImCute" "DisplayVersion" "0.1.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TellMeImCute" "DisplayIcon" "$INSTDIR\Tell Me Im Cute.exe"
 SectionEnd
 
