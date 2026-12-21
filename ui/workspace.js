@@ -59,17 +59,16 @@ async function showChanges(sha) {
   activeChanges = sha;
   const dialog = byId('changes-dialog');
   const body = byId('changes-body');
-  byId('changes-summary').textContent = 'Loading saved comparison…';
+  byId('changes-summary').textContent = 'Loading DM-32UV changes…';
   body.replaceChildren();
   if (!dialog.open) dialog.showModal();
   try {
     const changes = await request(`changes/${sha}`);
     if (activeChanges !== sha) return;
     const { base, head, relation, commit_count: count, commits, files } = changes;
-    byId('changes-summary').textContent = `${short(base)} → ${short(head)} · ${count} ${count === 1 ? 'commit' : 'commits'}`;
+    byId('changes-summary').textContent = `${short(base)} → ${short(head)} · ${count} DM-32UV ${count === 1 ? 'commit' : 'commits'}`;
     const note = relation !== 'ahead' ? `GitHub reports this comparison as ${relation}. Review the branch history before replacing the saved build.`
-      : changes.docs_only ? 'All files shown in this complete comparison are documentation.'
-      : 'Review the commit descriptions and changed files. A different commit ID alone does not tell you whether a radio feature changed.';
+      : 'Includes DM-32UV changes and shared code that may affect this radio.';
     const compare = link('Open full diff on GitHub ↗', `https://github.com/donttellmeimcute/DM32-nxdn-p25/compare/${base}...${head}`);
     compare.target = '_blank';
     compare.rel = 'noreferrer';
@@ -87,7 +86,8 @@ async function showChanges(sha) {
       entries.append(row);
     }
     body.append(entries);
-    if (commits.length < count) body.append(detail('p', 'The full commit list is available in the GitHub diff.'));
+    if (!commits.length && changes.complete_commits) body.append(detail('p', 'No DM-32UV changes were found.'));
+    if (!changes.complete_commits) body.append(detail('p', 'GitHub did not provide file details for every commit. The list may be incomplete.'));
     const changed = document.createElement('details');
     changed.append(detail('summary', `Changed files (${files.length}${changes.complete_files ? '' : '+'})`));
     const paths = document.createElement('ul');

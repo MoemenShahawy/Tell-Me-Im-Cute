@@ -25,7 +25,7 @@ from urllib.request import urlopen
 import package_kit as kit
 
 APP = Path(__file__).resolve().parent
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.1.2"
 DEFAULT_PORTS = (8811, 8812, 8813, 8814)
 HARDWARE = {"classic", "rf-b"}
 THEMES = {"light", "dark"}
@@ -173,9 +173,32 @@ class Workspace:
         with self.lock:
             checked = self.state().get("last_check")
             if checked and checked["sha"] == sha and checked.get("changelog"):
-                return checked["changelog"]
+                changes = checked["changelog"]
+            else:
+                saved = self.folder / sha / "changes.json"
+                changes = kit.read(saved) if saved.is_file() else None
+        if not changes or changes.get("scope") == kit.CHANGE_SCOPE:
+            return changes
+        try:
+            filtered = kit.compare(changes["base"], sha)
+        except (OSError, ValueError, KeyError) as error:
+            raise ValueError("This older changelog needs an online refresh to identify DM-32UV changes.") from error
+        with self.lock:
+            state = self.state()
+            checked = state.get("last_check")
+            if checked and checked["sha"] == sha and checked.get("changelog") == changes:
+                checked["changelog"] = filtered
+                self.save(state)
             saved = self.folder / sha / "changes.json"
-            return kit.read(saved) if saved.is_file() else None
+            if saved.is_file() and kit.read(saved) == changes:
+                with NamedTemporaryFile(prefix="changes-", suffix=".tmp", dir=saved.parent, delete=False) as file:
+                    pending = Path(file.name)
+                try:
+                    kit.json_write(pending, filtered)
+                    pending.replace(saved)
+                finally:
+                    pending.unlink(missing_ok=True)
+        return filtered
 
     def start(self, action, commit=None):
         with self.lock:

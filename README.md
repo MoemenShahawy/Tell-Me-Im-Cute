@@ -2,7 +2,7 @@
 
 Tell Me Im Cute is a desktop workspace for installing DTMIC firmware on the Baofeng DM-32UV. Open it in Chrome, Edge, or Chromium app mode. You can save firmware, back up your radio and restore a backup with the internet disconnected.
 
-The app comes with Full and experimental P25 Phase 2 firmware from DTMIC release `v2026.12.17-a774b25a`. Choose the build from the flasher. **Check releases** looks for a newer published release on GitHub. **Prepare offline build** downloads and verifies the firmware and manifest. **Saved builds** gives you a separate download of each `.bin` and its matching manifest.
+The app comes with Full and experimental P25 Phase 2 firmware from DTMIC release `v2026.12.17-a774b25a`. Choose the build from the flasher. **Check releases** looks for a newer published release on GitHub. The changelog shows DM-32UV changes and shared firmware code. **Prepare offline build** downloads and verifies the firmware and manifest. **Saved builds** gives you a separate download of each `.bin` and its matching manifest.
 
 ## Flashing and recovery
 

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -16,6 +17,13 @@ SHA = re.compile(r"[0-9a-f]{40}\Z")
 TAG = re.compile(r"v(\d{4}\.\d{2}\.\d{2}-([0-9a-f]{8}))\Z")
 VARIANTS = {"full": "Full", "p25-phase2": "P25 Phase 2"}
 SITE = Path(__file__).resolve().parent / "ui/site"
+CHANGE_SCOPE = "dm32"
+DM32 = re.compile(r"(?<![a-z0-9])dm[-_\s]?32(?:[-_\s]?uv)?(?![a-z0-9])", re.I)
+OTHER_RADIO = re.compile(
+    r"(?<![a-z0-9])(?:dm[-_\s]?(?:1701|1801|36)|db[-_\s]?25|gd[-_\s]?(?:77|88)|"
+    r"md[-_\s]?(?:380|390|9600)|rt[-_\s]?(?:10(?:00)?|950)|at[-_\s]?d(?:168|578|878)|"
+    r"uv[-_\s]?(?:390|380|17|k5)|uv[-_\s]?pro)(?:[-_\s]?(?:uv|pro|d))?(?![a-z0-9])", re.I)
+FILE_KEYS = ("filename", "previous_filename", "status", "additions", "deletions")
 
 
 def timestamp():
@@ -70,6 +78,67 @@ def git_head():
     return release_head(release, commit)
 
 
+def dm32_path(path):
+    if DM32.search(path):
+        return True
+    if OTHER_RADIO.search(path):
+        return False
+    if path.startswith(("boards/", "targets/")):
+        return False
+    if path.startswith(("LICENSE", ".github/", ".git", "results/")):
+        return False
+    return True  # Shared protocols, UI, tools, documentation and runtime.
+
+
+def dm32_files(files):
+    relevant = []
+    for file in files:
+        current = file["filename"]
+        previous = file.get("previous_filename")
+        if not (dm32_path(current) or (previous and dm32_path(previous))):
+            continue
+        record = {key: file[key] for key in FILE_KEYS if key in file}
+        if previous and not dm32_path(current):
+            record = {**record, "filename": previous, "status": "removed"}
+            record.pop("previous_filename", None)
+        elif previous and not dm32_path(previous):
+            record.pop("previous_filename", None)
+            record["status"] = "added"
+        relevant.append(record)
+    return relevant
+
+
+def relevant_message(message):
+    return "\n".join(line for line in message.splitlines()
+                     if not OTHER_RADIO.search(line) or DM32.search(line)).strip()
+
+
+def commit_changes(commit):
+    files = []
+    try:
+        for page in range(1, 31):
+            result = json.loads(fetch(GITHUB + f"commits/{commit['sha']}?per_page=100&page={page}"))
+            batch = result["files"]
+            files.extend(batch)
+            if len(batch) < 100:
+                break
+        else:
+            return None, False
+    except (OSError, ValueError, KeyError):
+        return None, False
+    relevant = dm32_files(files)
+    if not relevant:
+        return None, True
+    subject = commit["message"].split("\n", 1)[0]
+    if OTHER_RADIO.search(subject) and not DM32.search(subject):
+        if all(not DM32.search(file["filename"]) and
+               file["filename"].startswith(("README", "docs/", "tests/")) for file in relevant):
+            return None, True
+    message = relevant_message(commit["message"])
+    return {**commit, "message": message or "Shared DM-32UV firmware changes",
+            "files": [file["filename"] for file in relevant]}, True
+
+
 def compare(base, head):
     if not SHA.fullmatch(base) or not SHA.fullmatch(head):
         raise ValueError("A comparison needs two complete Git commit IDs.")
@@ -80,14 +149,21 @@ def compare(base, head):
         if page == 1:
             relation = result["status"]
             total = result["total_commits"]
-            files = [{k: f[k] for k in ("filename", "previous_filename", "status", "additions", "deletions") if k in f}
-                     for f in result.get("files", [])]
+            files = result.get("files", [])
         batch = result["commits"]
         commits.extend({"sha": c["sha"], "message": c["commit"]["message"]} for c in batch)
         if not batch or len(commits) >= total:
             break
-    return {"base": base, "head": head, "relation": relation, "commits": commits, "files": files,
-            "commit_count": total, "complete_files": len(files) < 300, "docs_only": False}
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        results = list(workers.map(commit_changes, commits))
+    relevant = [commit for commit, complete in results if commit]
+    complete = len(commits) == total and all(verified for _, verified in results)
+    changed_paths = {path for commit in relevant for path in commit["files"]}
+    relevant_files = [file for file in dm32_files(files) if file["filename"] in changed_paths
+                      or file.get("previous_filename") in changed_paths]
+    return {"base": base, "head": head, "relation": relation, "scope": CHANGE_SCOPE,
+            "commits": relevant, "files": relevant_files, "commit_count": len(relevant),
+            "complete_commits": complete, "complete_files": complete and len(files) < 300}
 
 
 def verify_pair(folder, commit, variant, name):
